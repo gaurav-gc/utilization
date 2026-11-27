@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Client Utilization Export – production manifest (replace the URL with where you host this folder; same host as Export Center works). -->
+<manifest manifest-version="0.1" xmlns="http://www.tableau.com/xml/extension_manifest">
+  <dashboard-extension id="com.qsight.utilizationexport" extension-version="1.0.0">
+    <default-locale>en_US</default-locale>
+    <name resource-id="name"/>
+    <description>Lets Customer Success download client utilization data (companies, users with logins and last login, monthly trend, health score and risk flags) as a clean Excel workbook with a Metric Definitions tab. Data is read through the viewer's own session, so row-level security and filters apply.</description>
+    <author name="Qsight Analytics" email="analytics@example.com" organization="Qsight" website="https://example.com"/>
+    <min-api-version>1.10</min-api-version>
+    <source-location>
+      <url>https://qs-tableau-data-stage.s3.us-west-1.amazonaws.com/html/all/index.html</url>
+    </source-location>
+    <icon>iVBORw0KGgoAAAANSUhEUgAAAEYAAABGCAYAAABxLuKEAAABnElEQVR4Xu2cQW7CQAxFoWIFB2ivSQ9SrgkHoNtWWQQFGE/8gz0e4v/WIYmf3kxQJNhsCEHYIgefj/s/5Pje+Dr9qudVHfjuQh7RCKqKWZsQRNCHlPvapQzUZiyKySBlRJr1SUwmKTU54lLKzp2YjLVI1bAYgZuYzLWUqmExc8WQe3aRQj5/rtXLX74PYbfHpcSlhMFiWAwGi2ExGCyGxWCwGBaDwWJYDAaLYTEYLIbFYLAYAfM3eHNv5RCQc1m/7TMvxvoGNXhc01zMgMeNSnhdy0VMKzleUgbcxHjL8ZTiLsYLbylNxFgPYX2+0C94VsNYnUeD6x4z5dWhXv08SjMx3puxNU3FLJXTupYmm28JZFDkWEuaFzOiGVhzjBdhYuaIlBK2lOaqiZYSLqa0GfcgpQsxUzm9SOlGzNLHuCfdbr7RUIyAyTtf5N1sCyz2KhYjQDEUg8FiWAyGyVPJ4inQG7elpPkt8tqZOuAeo9ljMlfzODuL0RQzkLGa0szFYjLJkWYVl1IGObUZ+TcpAioxI+/+2+wMq4BE8Q/xlnJ80It7FAAAAABJRU5ErkJggg==</icon>
+    <permissions>
+      <permission>full data</permission>
+    </permissions>
+    <context-menu>
+      <configure-context-menu-item />
+    </context-menu>
+  </dashboard-extension>
+  <resources>
+    <resource id="name">
+      <text locale="en_US">Client Utilization Export</text>
+    </resource>
+  </resources>
+</manifest>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Export client utilization</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="lib/tableau.extensions.1.latest.min.js"></script>
+  <script src="lib/xlsx.full.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/workbook-config.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/tableau-data.js"></script>
+  <script src="js/dialog.js"></script>
+</head>
+<body class="dialog">
+  <header class="dlg-head">
+    <h1>Export client utilization<span id="dash-name"></span></h1>
+    <div class="sub">
+      <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 1a3.5 3.5 0 0 0-3.5 3.5V7H3.5A1.5 1.5 0 0 0 2 8.5v5A1.5 1.5 0 0 0 3.5 15h9a1.5 1.5 0 0 0 1.5-1.5v-5A1.5 1.5 0 0 0 12.5 7h-1V4.5A3.5 3.5 0 0 0 8 1zm-2 6V4.5a2 2 0 1 1 4 0V7H6z"/></svg>
+      Exports contain only the data you have access to, with your current filters and parameter selections applied.
+    </div>
+  </header>
+
+  <main class="dlg-body">
+    <section class="pane-list">
+      <div class="list-tools">
+        <input id="search" type="search" placeholder="Search tables…" aria-label="Search tables">
+        <button class="link" id="all">All</button>
+        <button class="link" id="none">None</button>
+      </div>
+      <div id="list" class="list"><div class="empty"><span class="spinner"></span> Loading…</div></div>
+    </section>
+
+    <section class="pane-preview">
+      <div class="prev-head">
+        <div class="t" id="prev-title">Preview</div>
+        <div class="meta" id="prev-meta"></div>
+      </div>
+      <div class="prev-body" id="prev-body">
+        <div class="prev-hint">Click a table name to preview exactly what will be downloaded.<br>Tick the boxes for everything you want in the file. Metric Definitions explains every column.</div>
+      </div>
+      <div class="prev-foot hidden" id="prev-foot"></div>
+    </section>
+  </main>
+
+  <footer class="dlg-foot">
+    <div class="opt">
+      <span>Layout</span>
+      <div class="seg" id="layout">
+        <button data-v="long" class="on" title="One row per company and month. Best for pivot tables, filters and formulas.">One row per month</button>
+        <button data-v="wide" title="Months across the columns (Monthly Trend only).">Months as columns</button>
+      </div>
+    </div>
+    <div class="opt">
+      <span>Format</span>
+      <div class="seg" id="format">
+        <button data-v="xlsx" class="on">Excel</button>
+        <button data-v="csv" title="CSV holds one table. Select a single table to use it.">CSV</button>
+      </div>
+    </div>
+    <label class="chk" title="Adds a tab listing the filters, parameters and source worksheets used"><input type="checkbox" id="about" checked> Add “About” tab</label>
+    <div class="status" id="status" role="status"></div>
+    <button class="secondary" id="close">Close</button>
+    <button class="primary" id="download" disabled>Download</button>
+  </footer>
+</body>
+</html>

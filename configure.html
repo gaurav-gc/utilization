@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Configure Client Utilization Export</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="lib/tableau.extensions.1.latest.min.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/workbook-config.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/configure.js"></script>
+</head>
+<body class="configure">
+  <header class="dlg-head">
+    <h1>Configure Client Utilization Export<span id="dash-name"></span></h1>
+    <div class="sub">Choose which tables can be exported from this dashboard and what each one is called. Saved with the workbook.</div>
+  </header>
+  <div class="cfg-body">
+    <table class="cfg-table">
+      <thead><tr><th style="width:52px">Show</th><th style="width:60px">Pre-tick</th><th style="width:38%">Table name</th><th style="width:130px">Section</th><th>Description</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <h3 style="margin:22px 0 6px;font-size:13px">Other worksheets on this dashboard</h3>
+    <div class="sub" style="color:var(--muted);margin-bottom:6px">Tick to add a worksheet that isn't in the list above.</div>
+    <table class="cfg-table"><tbody id="extras"></tbody></table>
+
+    <h3 style="margin:22px 0 6px;font-size:13px">Options</h3>
+    <table class="cfg-table"><tbody>
+      <tr><td style="width:200px">Button label</td><td><input type="text" id="buttonLabel" placeholder="Export to Excel"></td></tr>
+      <tr><td>Default layout</td><td>
+        <select id="defaultLayout"><option value="long">One row per month (recommended)</option><option value="wide">Months as columns</option></select>
+      </td></tr>
+    </tbody></table>
+  </div>
+  <footer class="dlg-foot">
+    <button class="link" id="reset">Reset to defaults</button>
+    <div class="spacer"></div>
+    <div class="status" id="status"></div>
+    <button class="secondary" id="cancel">Cancel</button>
+    <button class="primary" id="save">Save</button>
+  </footer>
+</body>
+</html>
