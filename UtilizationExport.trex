@@ -8,7 +8,7 @@
     <author name="Qsight Analytics" email="analytics@example.com" organization="Qsight" website="https://example.com"/>
     <min-api-version>1.10</min-api-version>
     <source-location>
-      <url>https://qs-tableau-data-stage.s3.us-west-1.amazonaws.com/html/all/index.html</url>
+      <url>https://gaurav-gc.github.io/utilization/index.html</url>
     </source-location>
     <icon>iVBORw0KGgoAAAANSUhEUgAAAEYAAABGCAYAAABxLuKEAAABnElEQVR4Xu2cQW7CQAxFoWIFB2ivSQ9SrgkHoNtWWQQFGE/8gz0e4v/WIYmf3kxQJNhsCEHYIgefj/s/5Pje+Dr9qudVHfjuQh7RCKqKWZsQRNCHlPvapQzUZiyKySBlRJr1SUwmKTU54lLKzp2YjLVI1bAYgZuYzLWUqmExc8WQe3aRQj5/rtXLX74PYbfHpcSlhMFiWAwGi2ExGCyGxWCwGBaDwWJYDAaLYTEYLIbFYLAYAfM3eHNv5RCQc1m/7TMvxvoGNXhc01zMgMeNSnhdy0VMKzleUgbcxHjL8ZTiLsYLbylNxFgPYX2+0C94VsNYnUeD6x4z5dWhXv08SjMx3puxNU3FLJXTupYmm28JZFDkWEuaFzOiGVhzjBdhYuaIlBK2lOaqiZYSLqa0GfcgpQsxUzm9SOlGzNLHuCfdbr7RUIyAyTtf5N1sCyz2KhYjQDEUg8FiWAyGyVPJ4inQG7elpPkt8tqZOuAeo9ljMlfzODuL0RQzkLGa0szFYjLJkWYVl1IGObUZ+TcpAioxI+/+2+wMq4BE8Q/xlnJ80It7FAAAAABJRU5ErkJggg==</icon>
     <permissions>
