@@ -31,7 +31,7 @@
     var rnd = seeded(11);
     var M = [
       ['Provisioned Users', int], ['Licensed Users', int], ['Active Licensed Users (30d)', int], ['Active Licensed Users (90d)', int],
-      ['Utilization % (30d)', pct], ['Utilization % (90d)', pct], ['Users Logged In (30d)', int], ['Logins (30d)', int], ['Logins (90d)', int], ['Login Days (30d)', int],
+      ['Utilization % (30d)', pct], ['Utilization % (90d)', pct], ['Active Users (30d, any license)', int], ['Client Views (30d)', int], ['Active User-Days (30d)', int],
       ['Client Views (90d)', int], ['Client Views (prior 90d)', int], ['Views Trend % (90d vs prior 90d)', pct],
       ['Avg Active Days per Active User (30d)', dec], ['Dormant / Never-Viewed Licensed Users', int], ['Dormant License Share', pct],
       ['New Users (first provisioned, last 90d)', int], ['New User Activation %', pct],
@@ -53,7 +53,7 @@
       var names = ['Low utilization; ', 'Views declining; ', 'MAU down 2 mo; ', 'No activity 30d; ', 'High dormant licenses; ', 'Low activation; '];
       var band = score >= 70 ? 'Healthy' : score >= 40 ? 'Watch' : 'At Risk';
       var flagText = flags.map(function (f, i) { return f ? names[i] : ''; }).join('');
-      var vals = [lic + Math.round(rnd() * 2), lic, a30, a90, u30, u90, a30 + 1, Math.round(rnd() * 120), Math.round(rnd() * 300), Math.round(rnd() * 40),
+      var vals = [lic + Math.round(rnd() * 2), lic, a30, a90, u30, u90, a30 + 1, Math.round(rnd() * 120), Math.round(rnd() * 40),
         v90, vp, trend, sticky, dorm, dorm / lic, newU, act, h[0], h[1], h[2], h[3], score]
         .concat(flags).concat([flags.reduce(function (a, b) { return a + b; }, 0)]);
       M.forEach(function (m, i) {
@@ -66,41 +66,39 @@
 
   function users() {
     var rnd = seeded(23);
-    var M = [['Logins (30d)', int], ['Logins (90d)', int], ['Login Days (30d)', int], ['Login Days (90d)', int], ['Days Since Last Login', int], ['Client Views (30d)', int],
-      ['Client Views (90d)', int], ['Days Since Last Client View (user)', int], ['Active Days (30d)', int], ['Client Workbooks Viewed (90d)', int]];
+    var M = [['Client Views (30d)', int], ['Client Views (90d)', int], ['Days Since Last Active (user)', int], ['Active Days (30d)', int],
+      ['Active Days (90d)', int], ['Client Workbooks Viewed (90d)', int]];
     var data = [];
     COMPANIES.forEach(function (co, ci) {
       var n = 3 + Math.round(rnd() * 5);
       for (var u = 0; u < n; u++) {
         var email = 'user' + (u + 1) + '@' + co.toLowerCase().replace(/[^a-z]+/g, '') + '.example';
-        var never = rnd() < 0.15, lastView = never ? null : Math.round(rnd() * 150), noLogin = rnd() < 0.3;
-        var lastLogin = noLogin ? null : Math.round(rnd() * 120);
+        var never = rnd() < 0.15, lastView = never ? null : Math.round(rnd() * 150);
         var status = lastView == null ? '4 - Never viewed' : lastView <= 30 ? '1 - Active (<=30d)' : lastView <= 90 ? '2 - Lapsing (31-90d)' : '3 - Dormant (>90d)';
-        var lic = rnd() < 0.85 ? 'Licensed' : 'Provisioned (no license yet)';
-        var lg30 = lastLogin != null && lastLogin <= 30 ? 1 + Math.round(rnd() * 9) : 0, lg90 = lastLogin != null && lastLogin <= 90 ? lg30 + 2 + Math.round(rnd() * 20) : 0;
-        var vals = [lg30 * 4, lg90 * 4, lg30, lg90, lastLogin,
-          lastView != null && lastView <= 30 ? Math.round(rnd() * 60) : 0, lastView != null && lastView <= 90 ? Math.round(rnd() * 150) : 0, lastView,
-          lastView != null && lastView <= 30 ? 1 + Math.round(rnd() * 8) : 0, lastView != null && lastView <= 90 ? 1 + Math.round(rnd() * 4) : 0];
+        var lic = rnd() < 0.85 ? 'Licensed' : 'Provisioned (unlicensed)';
+        var ad30 = lastView != null && lastView <= 30 ? 1 + Math.round(rnd() * 8) : 0;
+        var vals = [lastView != null && lastView <= 30 ? Math.round(rnd() * 60) : 0, lastView != null && lastView <= 90 ? Math.round(rnd() * 150) : 0, lastView,
+          ad30, lastView != null && lastView <= 90 ? ad30 + Math.round(rnd() * 6) : 0, lastView != null && lastView <= 90 ? 1 + Math.round(rnd() * 4) : 0];
         var dims = [cell(co, co), cell(email, email), cell(lic, lic), cell(lic === 'Licensed' ? 'Viewer' : 'Unlicensed', lic === 'Licensed' ? 'Viewer' : 'Unlicensed'),
-          cell(status, status), day(daysBefore(200 + ci * 30 + u)), day(lastLogin == null ? null : daysBefore(lastLogin)), day(lastView == null ? null : daysBefore(lastView))];
+          cell(status, status), day(daysBefore(200 + ci * 30 + u)), day(lastView == null ? null : daysBefore(lastView))];
         M.forEach(function (m, i) { data.push(dims.concat([mn(m[0], i), m[1](vals[i])])); });
       }
     });
     return { columns: [col('Client Company', 'string'), col('User Key (email)', 'string'), col('User | License Status', 'string'),
       col('User | Current Site Role', 'string'), col('User | Activity Status', 'string'), col('DAY(User | First Provisioned Date)', 'date'),
-      col('DAY(User | Last Login)', 'date'), col('DAY(User | Last Client View)', 'date'), col('Measure Names', 'string'), col('Measure Values', 'float')], data: data };
+      col('DAY(User | Last Active Date)', 'date'), col('Measure Names', 'string'), col('Measure Values', 'float')], data: data };
   }
 
   function monthly() {
     var rnd = seeded(37);
-    var M = [['Users Logged In', int], ['Logins', int], ['Login Days', int], ['Active Users', int], ['Client Views', int], ['Avg Active Days per Active User', dec]];
+    var M = [['Active Users', int], ['Client Views', int], ['Active User-Days', int], ['Avg Active Days per Active User', dec]];
     var data = [];
     COMPANIES.forEach(function (co) {
       for (var k = 5; k >= 0; k--) {
         var d = new Date(Date.UTC(2026, 10 - k, 1));
         var mlabel = MONTHS[d.getUTCMonth()] + ' ' + d.getUTCFullYear();
         var au = Math.round(rnd() * 10);
-        var vals = [au + Math.round(rnd() * 2), Math.round(rnd() * 60), Math.round(rnd() * 25), au, Math.round(rnd() * 300), au ? 1 + rnd() * 5 : null];
+        var vals = [au, Math.round(rnd() * 300), au * 2 + Math.round(rnd() * 10), au ? 1 + rnd() * 5 : null];
         M.forEach(function (m, i) { data.push([cell(co, co), cell(d, mlabel), mn(m[0], i), m[1](vals[i])]); });
       }
     });

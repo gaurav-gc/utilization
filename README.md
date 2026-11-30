@@ -16,19 +16,21 @@ It is built on the same code as **Export Center** (the Aesthetic Insights export
 
 | Tab | One row per | Columns |
 |---|---|---|
-| **Companies** | client company | Licensed / provisioned users, active users, utilization %, users logged in, logins, login days, report views and their trend, stickiness, dormant licenses, new-user activation, the four health score components, Health Score and Health Band, six risk flags, Risk Flag Count and Risk Flags |
-| **Client Users** | client user (email) | Company, license status, site role, activity status, first provisioned date, **last login date**, last report view date, **logins and login days (30d / 90d)**, days since last login, report views (30d / 90d), days since last view, active days (30d), workbooks viewed (90d) |
-| **Monthly Trend** | company × month | Users logged in, logins, login days, active users, report views, avg active days per active user |
-| **Metric Definitions** | metric | Table, column, what it means, how it is calculated. Scope rules come first: who counts as a client, what counts as a client report, rolling windows, and logins vs login days. |
+| **Companies** | client company | Licensed / provisioned users, active users, utilization %, active users (30d, any license), report views (30d / 90d) and their trend, active days (30d), stickiness, dormant licenses, new-user activation, the four health score components, Health Score and Health Band, six risk flags, Risk Flag Count and Risk Flags |
+| **Client Users** | client user (email) | Company, license status, site role, activity status, first provisioned date, **last active date** (last report view), report views (30d / 90d), days since last active, **active days (30d / 90d)**, workbooks viewed (90d) |
+| **Monthly Trend** | company × month | Active users, report views, active days, avg active days per active user |
+| **Metric Definitions** | metric | Table, column, what it means, how it is calculated. Scope rules come first: who counts as a client, what counts as a client report, rolling windows, and what counts as activity. |
 | About this export (optional) | – | Export time, dashboard, parameter settings (N Month, risk thresholds), active filters, source worksheet for each tab |
 
 All tabs are flat tables, ready for pivot tables and filters. Numbers are real numbers, percentages are real percentages, and dates are real dates. Every tab has a header filter row.
 
 ![Metric definitions](docs/metric-definitions.png)
 
-### Logins vs Login Days
+### Activity = report views (logins are not used)
 
-Tableau records a **Login** event each time the client portal opens a Tableau session. One visit often produces several: the median is 4 per user on each day they are active, and up to 60 in a day. **Logins** is included because Customer Success asked for it. **Login Days** (distinct days with a sign-in) is the number to compare between users and companies. Tableau's own *Last Login Date* user attribute is not used, because it is blank for most portal users. *Last Login Date* in the export comes from the Login events instead.
+Activity is measured from **report views** (Tableau "Access View" events on client reports). A user is active on a day when they open at least one report view that day; *Last Active Date* is their most recent report view.
+
+Tableau **Login** events are not used. A Login only marks the client portal starting a Tableau session (median 4 per user per active day, up to 60). In the last 90 days every day with a login also had report views, so logins added nothing except noise, and they have no product, which showed up as Null in the Product filters. Tableau's own *Last Login Date* user attribute is not used either (blank for most portal users).
 
 ## Security
 
@@ -52,11 +54,9 @@ They use the CS calculations plus these new ones:
 
 | Calculation | Definition |
 |---|---|
-| Client Login Event Id | Login events by client users on non-stage sites |
-| User \| Last Login / Days Since Last Login | User's most recent Login event, and days since then |
 | User \| License Status | Licensed / provisioned / removed |
-| Logins / Login Days | All counts, plus 30d and 90d versions |
-| Users Logged In | Distinct users with a Login event |
+| User \| Last Active Date / Days Since Last Active | User's most recent report view, and days since then |
+| Active Days (30d / 90d) | Distinct days with a report view |
 | Client Views (30d) | Report views in the last 30 days |
 | Active Days (30d) | Distinct days with a report view in the last 30 days |
 
@@ -94,9 +94,9 @@ Then add `UtilizationExport.localhost.trex` to the dashboard in Tableau Desktop.
 
 The extension was tested against a mock of the Tableau API that returns data shaped like the three Export sheets. It has not yet run inside Tableau. Check:
 
-1. **Headers.** Every column should have a friendly name. If one still shows a Tableau name (for example `User | Last Login`, `AGG(...)` or `DAY(...)`), add it to `columns.renameMap` in `js/workbook-config.js`, using the exact text from the preview.
+1. **Headers.** Every column should have a friendly name. If one still shows a Tableau name (for example `User | Last Active Date`, `AGG(...)` or `DAY(...)`), add it to `columns.renameMap` in `js/workbook-config.js`, using the exact text from the preview.
 2. **Health Band and Risk Flags.** These are on the *Detail* shelf of `Export - Companies` and should appear as columns 2–3 of the Companies tab.
-3. **Numbers.** Spot-check against Snowflake. As of 2026-11-24, ZO had 7 users logged in, 221 logins (30d) and 561 logins (90d). Evolus had 3 users logged in, 71 logins (30d) and 338 logins (90d).
+3. **Numbers.** Spot-check against Snowflake. Check Active Licensed Users (30d) and Report Views (90d) for a couple of companies against the Tableau dashboards.
 4. **Downloads from Tableau Desktop.** The target is Tableau Cloud in the browser. Some Desktop versions block downloads from extensions.
 
 ## Maintaining it
@@ -144,4 +144,4 @@ pip install playwright && python3 test/e2e.py   # drives the dialog, button and 
 
 - Up to 1,000,000 rows per table, read in 10k-row pages. The client user table is a few hundred rows.
 - Excel tabs have a header filter but no frozen panes or text wrapping, because the bundled community SheetJS build doesn't write styles.
-- Login history starts Mar 2024 on the legacy Qsight site and May 2026 on qsight-prod, so *Last Login Date* is blank for anyone who hasn't signed in since then.
+- Report view history starts Mar 2024 on the legacy Qsight site and May 2026 on qsight-prod, so *Last Active Date* is blank for anyone who hasn't opened a report since then.

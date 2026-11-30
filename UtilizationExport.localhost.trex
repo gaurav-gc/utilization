@@ -4,7 +4,7 @@
   <dashboard-extension id="com.qsight.utilizationexport.dev" extension-version="1.0.0">
     <default-locale>en_US</default-locale>
     <name resource-id="name"/>
-    <description>Lets Customer Success download client utilization data (companies, users with logins and last login, monthly trend, health score and risk flags) as a clean Excel workbook with a Metric Definitions tab. Data is read through the viewer's own session, so row-level security and filters apply.</description>
+    <description>Lets Customer Success download client utilization data (companies, users with last active date and activity, monthly trend, health score and risk flags) as a clean Excel workbook with a Metric Definitions tab. Data is read through the viewer's own session, so row-level security and filters apply.</description>
     <author name="Qsight Analytics" email="analytics@example.com" organization="Qsight" website="https://example.com"/>
     <min-api-version>1.10</min-api-version>
     <source-location>

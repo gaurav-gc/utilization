@@ -35,7 +35,7 @@ test('Companies: Measure Names pivot to friendly headers, typed numbers and % fo
   const f = clean(Mock.tableFor('Export - Companies'));
   const n = names(f);
   assert.deepEqual(n.slice(0, 3), ['Company', 'Health Band', 'Risk Flags']);
-  for (const h of ['Licensed Users', 'Utilization % (30d)', 'Logins (30d)', 'Login Days (30d)', 'Report Views (90d)', 'Report Views Trend % (90d vs prior 90d)',
+  for (const h of ['Licensed Users', 'Utilization % (30d)', 'Active Users (30d)', 'Report Views (30d)', 'Active Days (30d)', 'Report Views (90d)', 'Report Views Trend % (90d vs prior 90d)',
     'Dormant License %', 'New Users (90d)', 'Health: Stickiness Score', 'Health Score', 'Flag: Active Users Down 2 Months', 'Risk Flag Count']) {
     assert.ok(n.includes(h), 'missing ' + h);
   }
@@ -50,24 +50,25 @@ test('Companies: Measure Names pivot to friendly headers, typed numbers and % fo
 test('Client Users: one row per user, dates are real dates, friendly headers', () => {
   const f = clean(Mock.tableFor('Export - Client Users'));
   const n = names(f);
-  assert.deepEqual(n.slice(0, 8), ['Company', 'User Email', 'License Status', 'Site Role', 'Activity Status',
-    'First Provisioned Date', 'Last Login Date', 'Last Report View Date']);
-  assert.ok(['Login Days (30d)', 'Login Days (90d)', 'Days Since Last Login', 'Workbooks Viewed (90d)', 'Active Days (30d)'].every((h) => n.includes(h)));
+  assert.deepEqual(n.slice(0, 7), ['Company', 'User Email', 'License Status', 'Site Role', 'Activity Status',
+    'First Provisioned Date', 'Last Active Date']);
+  assert.ok(['Active Days (30d)', 'Active Days (90d)', 'Days Since Last Active', 'Workbooks Viewed (90d)', 'Report Views (30d)'].every((h) => n.includes(h)));
+  assert.ok(!n.some((h) => /login/i.test(h)), 'no login columns: ' + n.join(', '));
   const emails = f.rows.map((r) => r[1].n);
   assert.equal(new Set(emails).size, emails.length, 'one row per user');
-  const withLogin = f.rows.find((r) => r[6].n !== null);
-  assert.ok(withLogin[6].n instanceof Date);
+  const active = f.rows.find((r) => r[6].n !== null);
+  assert.ok(active[6].n instanceof Date);
   assert.equal(f.columns[6].z, 'yyyy-mm-dd');
-  assert.ok(f.rows.some((r) => r[6].n === null), 'users without a login keep a blank date');
+  assert.ok(f.rows.some((r) => r[6].n === null), 'users who never viewed keep a blank date');
 });
 
 test('Monthly Trend: tidy by default and can spread months across columns', () => {
   const f = clean(Mock.tableFor('Export - Company Monthly Trend'));
-  assert.deepEqual(names(f), ['Company', 'Month', 'Users Logged In', 'Logins', 'Login Days', 'Active Users', 'Report Views', 'Avg Active Days per Active User']);
+  assert.deepEqual(names(f), ['Company', 'Month', 'Active Users', 'Report Views', 'Active Days', 'Avg Active Days per Active User']);
   assert.equal(f.columns[1].z, 'mmm yyyy');
   const w = Core.toWide(f, CONFIG.columns.periodColumns);
   assert.equal(w.rows.length, 7);
-  assert.equal(w.columns[1].name, 'Users Logged In | Jun 2026');
+  assert.equal(w.columns[1].name, 'Active Users | Jun 2026');
 });
 
 test('every exported column has a row in Metric Definitions', () => {
@@ -113,7 +114,7 @@ test('Excel output keeps numbers as numbers with formats and a header filter', (
 test('CSV escapes values and writes ISO dates', () => {
   const csv = Core.frameToCsv(clean(Mock.tableFor('Export - Client Users')));
   const lines = csv.split('\r\n');
-  assert.match(lines[0].replace('﻿', ''), /^Company,User Email,License Status,Site Role,Activity Status,First Provisioned Date,Last Login Date/);
+  assert.match(lines[0].replace('﻿', ''), /^Company,User Email,License Status,Site Role,Activity Status,First Provisioned Date,Last Active Date/);
   assert.ok(lines.some((l) => /^"Alpha \/ Beta Pharma",|^Alpha \/ Beta Pharma,/.test(l)));
   assert.match(lines[1], /,\d{4}-\d{2}-\d{2},/);
 });
